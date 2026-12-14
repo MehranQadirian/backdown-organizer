@@ -1,5 +1,12 @@
 # Backup Organizer
 
+> Usually the "Downloads" folder ends up stuffed with files and folders, and if you're like me you never actually go back to organize it year after year 😁
+>
+> This tool is for lazy people like me — so if you've been thinking "I wish some tool would do this organizing for me," you've come to the right place. This one is for you, lazybones 😉
+>
+> - This repository contains two tools, both launched through `launcher.py`: 1) a tool that takes a dated backup of your Downloads folder, and 2) a tool that organizes those backups. In the end you build your own model — one tailored specifically to your own downloaded files.
+
+
 A conservative, cross-platform tool for two tasks:
 
 1. **Take a verified snapshot** of a folder (default: your Downloads) to dated storage.
