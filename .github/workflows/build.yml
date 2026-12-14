@@ -6,6 +6,9 @@ on:
     tags: ['v*']
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     strategy:
@@ -15,14 +18,17 @@ jobs:
           - os: ubuntu-latest
             artifact_name: BackupOrganizer-linux
             exe_path: dist/BackupOrganizer
+            release_name: BackupOrganizer-linux
             build_args: ''
           - os: windows-latest
             artifact_name: BackupOrganizer-windows
             exe_path: dist/BackupOrganizer.exe
+            release_name: BackupOrganizer-windows.exe
             build_args: '--icon=app.ico'
           - os: macos-latest
             artifact_name: BackupOrganizer-macos
             exe_path: dist/BackupOrganizer
+            release_name: BackupOrganizer-macos
             build_args: '--icon=app.icns'
 
     runs-on: ${{ matrix.os }}
@@ -39,15 +45,109 @@ jobs:
           python -m pip install --upgrade pip
           pip install pyinstaller
 
-      - name: Install windows-curses (Windows only)
+      - name: Install windows-curses
         if: runner.os == 'Windows'
         run: pip install windows-curses
 
       - name: Build
         run: pyinstaller --onefile --name BackupOrganizer ${{ matrix.build_args }} launcher.py
 
+      - name: Rename for release
+        shell: bash
+        run: cp "${{ matrix.exe_path }}" "${{ matrix.release_name }}"
+
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.artifact_name }}
-          path: ${{ matrix.exe_path }}
+          path: ${{ matrix.release_name }}
           if-no-files-found: error
+
+  release:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+
+      - name: List downloaded files
+        run: ls -la artifacts/
+
+      - name: Create release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: artifacts/*
+          generate_release_notes: false
+          body: |
+            ## Backup Organizer ${{ github.ref_name }}
+
+            A conservative, cross-platform tool for verified backups and cluster organization.
+
+            ### Downloads
+
+            | Platform | File | First-run notes |
+            |---|---|---|
+            | **Linux** | `BackupOrganizer-linux` | `chmod +x BackupOrganizer-linux` |
+            | **Windows** | `BackupOrganizer-windows.exe` | SmartScreen → **More info → Run anyway** |
+            | **macOS** | `BackupOrganizer-macos` | `xattr -d com.apple.quarantine BackupOrganizer-macos` |
+
+            ### What's in this release
+
+            **Backup engine** (`downloads_backup.py`)
+            - Copies a source folder to dated backup folders (`d-YYYY-MM-DD/`)
+            - SHA-256 verification of every regular file
+            - Atomic per-file writes; type conflicts stop safely
+            - Optional source cleanup with typed `DELETE` confirmation
+            - Preserves destination-only files
+
+            **Organize engine** (`backup_cluster.py` + `cluster_*.py`)
+            - Deterministic clustering based on names and file types (no KMeans, no randomness)
+            - Registry-backed memory: approved names and prefix rules apply to all future backups
+            - Undo/redo, drafts, rename, merge, delete
+            - Interactive TUI with single-key navigation
+            - Transactional moves with full rollback on failure
+            - Preview-only for today's backup — no files move on a snapshot dated today
+
+            **Cross-platform**
+            - Same code runs on Linux, macOS, Windows
+            - Auto-detected defaults for source and backup folders
+            - Smart path parsing: accepts `/home/you/Downloads`, `~/Downloads`, `D:\Folder`, `D:/Folder`, `"D:\My Folder"`, `$HOME/Downloads`
+
+            ### Verify your download
+
+            ```bash
+            # Linux
+            sha256sum BackupOrganizer-linux
+
+            # macOS
+            shasum -a 256 BackupOrganizer-macos
+            ```
+
+            ```powershell
+            # Windows (PowerShell)
+            Get-FileHash BackupOrganizer-windows.exe -Algorithm SHA256
+            ```
+
+            The expected SHA-256 for each file is printed in the workflow log for this release.
+
+            ### Known limitations
+
+            - **macOS**: binaries are not code-signed. Gatekeeper blocks first run. Use `xattr -d com.apple.quarantine BackupOrganizer-macos` or System Settings → Privacy & Security → Open Anyway.
+            - **Windows**: binaries are not code-signed. SmartScreen shows a warning on first run. Click **More info** → **Run anyway**.
+            - **Windows curses**: `windows-curses` is bundled automatically in the Windows build.
+            - **Today's backup is preview-only**: clustering decisions made on today's backup become learned rules for future backups; no files move until the backup is no longer today's.
+
+            ### Requirements
+
+            - Linux: modern distro (tested on Fedora)
+            - macOS: 11+ (Big Sur)
+            - Windows: 10+
+
+            ### Links
+
+            - [README](https://github.com/${{ github.repository }}#readme)
+            - [How it works](https://github.com/${{ github.repository }}#how-it-works)
+            - [Report an issue](https://github.com/${{ github.repository }}/issues)
