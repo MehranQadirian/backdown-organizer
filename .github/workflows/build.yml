@@ -1,0 +1,53 @@
+name: Build all platforms
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            artifact_name: BackupOrganizer-linux
+            exe_path: dist/BackupOrganizer
+            build_args: ''
+          - os: windows-latest
+            artifact_name: BackupOrganizer-windows
+            exe_path: dist/BackupOrganizer.exe
+            build_args: '--icon=app.ico'
+          - os: macos-latest
+            artifact_name: BackupOrganizer-macos
+            exe_path: dist/BackupOrganizer
+            build_args: '--icon=app.icns'
+
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install PyInstaller
+        run: |
+          python -m pip install --upgrade pip
+          pip install pyinstaller
+
+      - name: Install windows-curses (Windows only)
+        if: runner.os == 'Windows'
+        run: pip install windows-curses
+
+      - name: Build
+        run: pyinstaller --onefile --name BackupOrganizer ${{ matrix.build_args }} launcher.py
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact_name }}
+          path: ${{ matrix.exe_path }}
+          if-no-files-found: error
