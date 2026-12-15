@@ -94,17 +94,7 @@ pip install windows-curses
 python launcher.py
 ```
 
-### Option B: Download a pre-built binary
-
-Download the artifact for your OS from the **Actions** tab of the repository:
-
-| Platform | Artifact name | Notes |
-|---|---|---|
-| Linux | `BackupOrganizer-linux` | `chmod +x` before running |
-| Windows | `BackupOrganizer-windows` | `.exe`; expect one SmartScreen warning |
-| macOS | `BackupOrganizer-macos` | See macOS notes below |
-
-### Option C: Build it yourself
+### Option B: Build the executable file
 
 ```bash
 pip install pyinstaller
