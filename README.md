@@ -25,11 +25,6 @@ No cloud, no telemetry, no file content analysis. Only names and basic metadata.
 - [How it works](#how-it-works)
 - [Configuration](#configuration)
 - [Command-line usage](#command-line-usage)
-- [Building standalone executables](#building-standalone-executables)
-- [Safety guarantees](#safety-guarantees)
-- [Platform notes](#platform-notes)
-- [Project structure](#project-structure)
-- [Troubleshooting](#troubleshooting)
 - [License](#license)
 
 ---
