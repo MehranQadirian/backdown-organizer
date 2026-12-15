@@ -282,55 +282,6 @@ Useful for cron jobs:
 
 ---
 
-## Building standalone executables
-
-### Linux
-
-```bash
-pip install pyinstaller
-pyinstaller --onefile --name BackupOrganizer launcher.py
-chmod +x dist/BackupOrganizer
-```
-
-Optional `.desktop` entry for the app icon:
-
-```ini
-[Desktop Entry]
-Type=Application
-Name=Backup Organizer
-Comment=Verified backup and cluster organizer
-Exec=/path/to/BackupOrganizer
-Icon=/path/to/app.png
-Terminal=true
-Categories=Utility;System;
-```
-
-Save as `~/.local/share/applications/backup-organizer.desktop`, then:
-
-```bash
-update-desktop-database ~/.local/share/applications 2>/dev/null || true
-```
-
-### Windows
-
-```powershell
-pip install pyinstaller windows-curses
-pyinstaller --onefile --name BackupOrganizer --icon=app.ico launcher.py
-```
-
-Output: `dist\BackupOrganizer.exe`. The `.ico` is embedded in the `.exe` and appears in Explorer, the taskbar, and the window title bar.
-
-### macOS
-
-```bash
-pip install pyinstaller
-pyinstaller --onefile --name BackupOrganizer --icon=app.icns launcher.py
-```
-
-Output: `dist/BackupOrganizer`. See **macOS** under Platform notes for Gatekeeper.
-
----
-
 ## License
 
 MIT — see [LICENSE](LICENSE).
