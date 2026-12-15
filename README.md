@@ -82,7 +82,7 @@ No cloud, no telemetry, no file content analysis. Only names and basic metadata.
 ### Option A: Run from source
 
 ```bash
-git clone git@github.com:MehranQadirian/backup-organizer.git
+git clone git@github.com:MehranQadirian/backdown-organizer.git
 cd backup-organizer
 python3 launcher.py
 ```
