@@ -58,13 +58,6 @@ No cloud, no telemetry, no file content analysis. Only names and basic metadata.
 - **Interactive TUI** — single-key navigation, works with double-click
 - **Manifest** — after organizing, a `.cluster-manifest.json` records what went where
 
-### Cross-platform
-
-- **Linux, macOS, Windows** — one codebase, one workflow, three executables
-- **Auto-detected defaults** — respects `XDG_DOWNLOAD_DIR` on Linux, `~/Downloads` on macOS/Windows, and scans mounted drives
-- **Flexible path input** — accepts `"D:\Folder"`, `D:/Folder`, `~/Downloads`, `$HOME/Downloads`, and more
-- **Windows-curses auto-installed** — the GitHub Actions workflow installs it for Windows builds
-
 ---
 
 ## Requirements
